@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rezzonix Kuantum Analyzer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; text-align: center; background: #f5f7fa; padding: 20px; }
+  h1 { color: #1e3d59; margin-bottom: 10px; }
+  select, button { padding: 12px 20px; margin: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+  button { background-color: #1e90ff; color: white; cursor: pointer; }
+  button:hover { background-color: #0d6efd; }
+  #result { margin-top: 20px; font-weight: bold; color: #1e90ff; }
+  canvas { max-width: 90%; margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<h1>🔬 Rezzonix Kuantum Analyzer</h1>
+<p>Hastalığı seçin ve önerilen frekansı görün.</p>
+
+<select id="diseaseSelect"></select>
+<button onclick="analyzeFrequency()">Analiz Et</button>
+
+<div id="result"></div>
+<canvas id="freqChart"></canvas>
+
+<script>
+const diseaseData = [
+  {name: "Bel Fıtığı", freqs: [10, 12, 14, 15]},
+  {name: "Baş Ağrısı", freqs: [5, 6, 8, 10]},
+  {name: "Grip", freqs: [2, 4, 6, 8]},
+  {name: "Gastrit", freqs: [8, 9, 10, 12]},
+  {name: "Sedef", freqs: [6, 7, 9, 11]},
+  {name: "Egzama", freqs: [7, 8, 10, 12]}
+];
+
+const select = document.getElementById('diseaseSelect');
+diseaseData.forEach(d => {
+  const option = document.createElement('option');
+  option.value = d.name;
+  option.textContent = d.name;
+  select.appendChild(option);
+});
+
+let chart;
+function analyzeFrequency() {
+  const disease = select.value;
+  const resultDiv = document.getElementById('result');
+  const ctx = document.getElementById('freqChart').getContext('2d');
+
+  if(disease === "") {
+    resultDiv.textContent = "Lütfen bir hastalık seçin!";
+    if(chart) chart.destroy();
+    return;
+  }
+
+  const data = diseaseData.find(d => d.name === disease).freqs;
+  resultDiv.innerHTML = `<strong>Analiz Sonucu:</strong><br>
+                         Hastalık: ${disease}<br>
+                         Önerilen Frekans: ${data.join(" Hz, ")} Hz`;
+
+  if(chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.map(f => f + " Hz"),
+      datasets: [{
+        label: disease + " Frekans Önerisi",
+        data: data,
+        backgroundColor: '#1e90ff'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        title: { display: true, text: disease + ' Frekans Grafiği' }
+      },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+}
+</script>
+
+</body>
+</html>
